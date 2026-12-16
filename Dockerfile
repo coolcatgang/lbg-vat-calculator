@@ -18,12 +18,6 @@ ENV DISABLE_ESLINT_PLUGIN true
 # package up the react project in the /app directory
 RUN npm run build
 
-# stage 2
-FROM nginx:1.23-alpine
-COPY --from=build /app/build /usr/share/nginx/html
-
-COPY nginx/nginx.conf /etc/nginx/conf./default.conf
-
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
