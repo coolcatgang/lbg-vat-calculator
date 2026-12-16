@@ -1,24 +1,12 @@
-# stage 1
-FROM node:19-alpine as build
-
-# change into a folder called /app
+# stage 1 – building the webpack
+FROM node:19-alpine AS build
 WORKDIR /app
-
-# only copy package.json
-COPY package*.json .
-
-# download the project dependencies
-RUN npm install
-
-# copy everything from the react app folder to the /app folder in the container
-COPY . .
-
-# Disable ESLint to avoid any issues
-ENV DISABLE_ESLINT_PLUGIN true
-# package up the react project in the /app directory
+COPY package.json .
+RUN npm install   COPY . .
 RUN npm run build
-
+# stage 2 – transfer to nginx image
+FROM nginx:1.23-alpine
+COPY --from=build /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-
 CMD ["nginx", "-g", "daemon off;"]
-#comment
